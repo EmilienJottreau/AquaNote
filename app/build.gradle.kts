@@ -51,6 +51,7 @@ dependencies {
 
     // Material 3
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
 
     // Core Compose
     implementation("androidx.compose.ui:ui")
