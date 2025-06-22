@@ -19,17 +19,8 @@ import com.emilien.aquanote.persistance.SessionViewModel
 import com.emilien.aquanote.persistance.SessionViewModelFactory
 
 // Représente une séance
-@SuppressLint("RememberReturnType")
 @Composable
 fun HistoryScreen() {
-    // TODO: Remplacer plus tard par des données réelles depuis Room ou autre
-    val dummySessions = listOf(
-        PoolSession(1, 1750620361831, 12, 1.8),
-        PoolSession(2, 1750620361831, 12, 1.8),
-        PoolSession(3, 1750620361831, 12, 1.8),
-        PoolSession(4, 1750620361831, 12, 1.8),
-
-    )
     val context = LocalContext.current
     val dao = remember {
         AquaNoteDatabase.getInstance(context).sessionDao()
