@@ -44,6 +44,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.xr.runtime:runtime:1.0.0-alpha04")
     // Jetpack Compose BOM (Bill of Materials)
     val composeBom = platform("androidx.compose:compose-bom:2024.05.00")
     implementation(composeBom)

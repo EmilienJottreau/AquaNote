@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.emilien.aquanote.ui.Screen
 
 data class BottomNavItem(
     val route: String,
@@ -16,13 +17,14 @@ data class BottomNavItem(
     val icon: ImageVector
 )
 
+private val items = listOf(
+    BottomNavItem(Screen.Session.route, Screen.Session.title, Screen.Session.icon),
+    BottomNavItem(Screen.Credits.route, Screen.Credits.title, Screen.Credits.icon),
+    BottomNavItem(Screen.History.route, Screen.History.title, Screen.History.icon),
+)
+
 @Composable
 fun BottomNavBar(navController: NavController) {
-    val items = listOf(
-        BottomNavItem(Screen.Session.route, "Séance", Icons.Default.Home),
-        BottomNavItem(Screen.Credits.route, "Crédits", Icons.Default.Star),
-        BottomNavItem(Screen.History.route, "Historique", Icons.Default.History)
-    )
 
     val navBackStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry.value?.destination?.route

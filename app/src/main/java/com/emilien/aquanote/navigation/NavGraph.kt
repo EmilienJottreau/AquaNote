@@ -1,26 +1,46 @@
 package com.emilien.aquanote.navigation
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.emilien.aquanote.screens.CreditScreen
 import com.emilien.aquanote.screens.HistoryScreen
 import com.emilien.aquanote.screens.SessionScreen
+import com.emilien.aquanote.ui.Screen
 
-sealed class Screen(val route: String) {
-    object Session : Screen("session")
-    object Credits : Screen("credits")
-    object History : Screen("history")
-}
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NavGraph(
     navController: NavHostController = rememberNavController()
 ) {
-    androidx.compose.material3.Scaffold(
+    val navBackStackEntry = navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry.value?.destination?.route
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        /*when (currentRoute) {
+                            Screen.Session.route -> Screen.Session.title
+                            Screen.Credits.route -> Screen.Credits.title
+                            Screen.History.route -> Screen.History.title
+                            else -> "AquaNote"
+                        }*/
+                        "AquaNote"
+                    )
+                }
+            )
+        },
         bottomBar = {
             BottomNavBar(navController)
         }
@@ -28,7 +48,7 @@ fun NavGraph(
         NavHost(
             navController = navController,
             startDestination = Screen.Session.route,
-            modifier = androidx.compose.ui.Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Session.route) { SessionScreen() }
             composable(Screen.Credits.route) { CreditScreen() }
