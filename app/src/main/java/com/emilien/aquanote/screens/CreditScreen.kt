@@ -1,5 +1,6 @@
 package com.emilien.aquanote.screens
 
+import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -10,13 +11,25 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun CreditScreen() {
-    var currentEntries by remember { mutableStateOf(10) }
+
+
+    val context = LocalContext.current
+    val sharedPrefs = context.getSharedPreferences("session_pref", Context.MODE_PRIVATE)
+
+    var currentEntries by remember { mutableStateOf(sharedPrefs.getInt("currentEntries", 10)) }
     val maxEntries = 10
     val progress = currentEntries / maxEntries.toFloat()
+
+
+    fun setCurrentEntry(newCurrentEntry : Int){
+        sharedPrefs.edit().putInt("currentEntries", newCurrentEntry).apply()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -35,10 +48,16 @@ fun CreditScreen() {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Button(onClick = { currentEntries = (currentEntries - 1).coerceAtLeast(0) }) {
+            Button(onClick = {
+                currentEntries = (currentEntries - 1).coerceAtLeast(0)
+                setCurrentEntry(currentEntries);
+            }) {
                 Text("-1")
             }
-            Button(onClick = { currentEntries = (currentEntries + 1).coerceAtMost(maxEntries) }) {
+            Button(onClick = {
+                currentEntries = (currentEntries + 1).coerceAtMost(maxEntries)
+                setCurrentEntry(currentEntries);
+            }) {
                 Text("+1")
             }
         }
@@ -46,10 +65,16 @@ fun CreditScreen() {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Button(onClick = { currentEntries = 0 }) {
+            Button(onClick = {
+                currentEntries = 0
+                setCurrentEntry(currentEntries);
+            }) {
                 Text("Set à 0")
             }
-            Button(onClick = { currentEntries = maxEntries }) {
+            Button(onClick = {
+                currentEntries = maxEntries
+                setCurrentEntry(currentEntries);
+            }) {
                 Text("Set à 10")
             }
         }

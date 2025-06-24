@@ -1,6 +1,7 @@
 package com.emilien.aquanote.screens
 
 
+import android.content.Context
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -21,7 +22,6 @@ import com.emilien.aquanote.persistance.SessionViewModelFactory
 @Preview
 @Composable
 fun SessionScreen(modifier: Modifier = Modifier) {
-    var isSessionActive by remember { mutableStateOf(false) }
     var distanceText by remember { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
@@ -30,6 +30,10 @@ fun SessionScreen(modifier: Modifier = Modifier) {
     }
     val viewModelFactory = remember { SessionViewModelFactory(dao) }
     val viewModel: SessionViewModel = viewModel(factory = viewModelFactory)
+
+    val sharedPrefs = context.getSharedPreferences("session_pref", Context.MODE_PRIVATE)
+
+    var isSessionActive by remember { mutableStateOf(sharedPrefs.getBoolean("session_active", false)) }
 
     Column(
         modifier = Modifier
@@ -47,8 +51,12 @@ fun SessionScreen(modifier: Modifier = Modifier) {
             Button(
                 onClick = {
                     isSessionActive = true
+                    sharedPrefs.edit().putBoolean("session_active", true).apply()
+
                     distanceText = "" // reset au cas où
                     // 👉 TODO: demarrer séance ici (notification avec compteur de temps + enregistrement de l'heure de debut)
+
+                    sharedPrefs.edit().putLong("date_debut", System.currentTimeMillis()).apply()
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -71,10 +79,13 @@ fun SessionScreen(modifier: Modifier = Modifier) {
             Button(
                 onClick = {
                     isSessionActive = false
+                    sharedPrefs.edit().putBoolean("session_active", true).apply()
+
                     focusManager.clearFocus()
                     val distance = distanceText.toDoubleOrNull() ?: 0.0
                     val now = System.currentTimeMillis()
-                    val session = PoolSession(date = now, durationMillis = 0, distanceKm = distance)
+                    val date_debut = sharedPrefs.getLong("date_debut", now)
+                    val session = PoolSession(date = now, durationMillis = now - date_debut, distanceKm = distance)
                     viewModel.insertSession(session)
                     distanceText = ""
                 },

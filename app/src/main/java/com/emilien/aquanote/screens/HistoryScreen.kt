@@ -1,22 +1,34 @@
 package com.emilien.aquanote.screens
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Pool
 import androidx.compose.material3.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.emilien.aquanote.entities.PoolSession
 import com.emilien.aquanote.persistance.AquaNoteDatabase
 import com.emilien.aquanote.persistance.SessionViewModel
 import com.emilien.aquanote.persistance.SessionViewModelFactory
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 // Représente une séance
 @Composable
@@ -31,6 +43,7 @@ fun HistoryScreen() {
     val sessions by viewModel.sessions.observeAsState(initial = emptyList())
 
     Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
@@ -38,8 +51,8 @@ fun HistoryScreen() {
         Text(
             text = "Historique des séances",
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
+            modifier = Modifier.padding(bottom = 12.dp),
+            )
 
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -51,20 +64,100 @@ fun HistoryScreen() {
     }
 }
 
+fun formatDate(epochMillis: Long): String {
+    val sdf = SimpleDateFormat("dd/MM/yy", Locale.getDefault())
+    return sdf.format(Date(epochMillis))
+}
+
+fun formatDuration(durationMillis: Long): String {
+    val totalMinutes = durationMillis / 60000
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+    return "${hours}h${minutes.toString().padStart(2, '0')}"
+}
+
 @Composable
 fun SessionCard(poolSession: PoolSession) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+            containerColor = MaterialTheme.colorScheme.primaryContainer
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("Séance #${poolSession.id}", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(4.dp))
-            Text("Date : ${poolSession.date}")
-            Text("Durée : ${poolSession.durationMillis}")
-            Text("Distance : ${poolSession.distanceKm} km")
+            InfoRowWithId(
+                icon = Icons.Default.CalendarToday,
+                label = "Date",
+                value = formatDate(poolSession.date),
+                id = poolSession.id
+            )
+            InfoRow(
+                icon = Icons.Default.AccessTime,
+                label = "Durée",
+                value = formatDuration(poolSession.durationMillis)
+            )
+            InfoRow(
+                icon = Icons.Default.Pool,
+                label = "Distance",
+                value = "${poolSession.distanceKm} km"
+            )
         }
+    }
+}
+
+@Composable
+fun InfoRow(icon: ImageVector, label: String, value: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(vertical = 2.dp)
+            .fillMaxWidth()
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = MaterialTheme.colorScheme.primary
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(buildAnnotatedString {
+            append("$label : ")
+            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                append(value)
+            }
+        }, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+fun InfoRowWithId(icon: ImageVector, label: String, value: String, id: Long) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(vertical = 2.dp)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(buildAnnotatedString {
+                append("$label : ")
+                withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                    append(value)
+                }
+            }, style = MaterialTheme.typography.bodyMedium)
+        }
+        Text(buildAnnotatedString {
+            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                append("#$id")
+            }
+        }, style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.secondary)
     }
 }
