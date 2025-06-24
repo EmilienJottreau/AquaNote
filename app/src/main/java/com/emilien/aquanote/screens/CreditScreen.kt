@@ -50,13 +50,13 @@ fun CreditScreen() {
         ) {
             Button(onClick = {
                 currentEntries = (currentEntries - 1).coerceAtLeast(0)
-                setCurrentEntry(currentEntries);
+                setCurrentEntry(currentEntries)
             }) {
                 Text("-1")
             }
             Button(onClick = {
                 currentEntries = (currentEntries + 1).coerceAtMost(maxEntries)
-                setCurrentEntry(currentEntries);
+                setCurrentEntry(currentEntries)
             }) {
                 Text("+1")
             }
@@ -67,13 +67,13 @@ fun CreditScreen() {
         ) {
             Button(onClick = {
                 currentEntries = 0
-                setCurrentEntry(currentEntries);
+                setCurrentEntry(currentEntries)
             }) {
                 Text("Set à 0")
             }
             Button(onClick = {
                 currentEntries = maxEntries
-                setCurrentEntry(currentEntries);
+                setCurrentEntry(currentEntries)
             }) {
                 Text("Set à 10")
             }

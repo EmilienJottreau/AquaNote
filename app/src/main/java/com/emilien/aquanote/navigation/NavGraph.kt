@@ -30,13 +30,12 @@ fun NavGraph(
             TopAppBar(
                 title = {
                     Text(
-                        /*when (currentRoute) {
-                            Screen.Session.route -> Screen.Session.title
-                            Screen.Credits.route -> Screen.Credits.title
-                            Screen.History.route -> Screen.History.title
+                        when (currentRoute) {
+                            Screen.Session.route -> "AquaNote | ${Screen.Session.title}"
+                            Screen.Credits.route -> "AquaNote | ${Screen.Credits.title}"
+                            Screen.History.route -> "AquaNote | ${Screen.History.title}"
                             else -> "AquaNote"
-                        }*/
-                        "AquaNote"
+                        }
                     )
                 }
             )
