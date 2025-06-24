@@ -18,6 +18,8 @@ import com.emilien.aquanote.entities.PoolSession
 import com.emilien.aquanote.persistance.AquaNoteDatabase
 import com.emilien.aquanote.persistance.SessionViewModel
 import com.emilien.aquanote.persistance.SessionViewModelFactory
+import com.emilien.aquanote.ui.cancelSessionNotification
+import com.emilien.aquanote.ui.showChronoNotification
 
 @Preview
 @Composable
@@ -50,13 +52,14 @@ fun SessionScreen(modifier: Modifier = Modifier) {
         if (!isSessionActive) {
             Button(
                 onClick = {
+                    distanceText = ""
                     isSessionActive = true
-                    sharedPrefs.edit().putBoolean("session_active", true).apply()
+                    sharedPrefs.edit().putBoolean("session_active", isSessionActive).apply()
 
-                    distanceText = "" // reset au cas où
-                    // 👉 TODO: demarrer séance ici (notification avec compteur de temps + enregistrement de l'heure de debut)
+                    val startTime = System.currentTimeMillis()
+                    sharedPrefs.edit().putLong("date_debut", startTime).apply()
+                    showChronoNotification(context, startTime)
 
-                    sharedPrefs.edit().putLong("date_debut", System.currentTimeMillis()).apply()
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -79,7 +82,9 @@ fun SessionScreen(modifier: Modifier = Modifier) {
             Button(
                 onClick = {
                     isSessionActive = false
-                    sharedPrefs.edit().putBoolean("session_active", true).apply()
+                    sharedPrefs.edit().putBoolean("session_active", isSessionActive).apply()
+
+                    cancelSessionNotification(context)
 
                     focusManager.clearFocus()
                     val distance = distanceText.toDoubleOrNull() ?: 0.0
