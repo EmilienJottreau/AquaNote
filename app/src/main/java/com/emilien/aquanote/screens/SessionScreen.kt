@@ -60,6 +60,9 @@ fun SessionScreen(modifier: Modifier = Modifier) {
                     sharedPrefs.edit().putLong("date_debut", startTime).apply()
                     showChronoNotification(context, startTime)
 
+                    // decrease entry
+                    sharedPrefs.edit().putInt("currentEntries", (sharedPrefs.getInt("currentEntries", 10)-1).coerceAtLeast(0)).apply()
+
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
