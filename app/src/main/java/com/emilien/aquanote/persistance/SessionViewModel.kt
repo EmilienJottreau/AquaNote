@@ -24,4 +24,11 @@ class SessionViewModel(
             loadSessions()
         }
     }
+
+    fun deleteSession(session: PoolSession) {
+        viewModelScope.launch {
+            dao.delete(session)
+        }
+    }
+
 }
