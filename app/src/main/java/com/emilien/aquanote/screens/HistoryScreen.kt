@@ -29,8 +29,17 @@ import com.emilien.aquanote.persistance.SessionViewModelFactory
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.material.DismissDirection
+import androidx.compose.material.DismissValue
+import androidx.compose.material.SwipeToDismiss
+import androidx.compose.material.rememberDismissState
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.background
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.icons.filled.Delete
 
 // Représente une séance
+@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun HistoryScreen() {
     val context = LocalContext.current
@@ -57,8 +66,41 @@ fun HistoryScreen() {
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(sessions) { session ->
-                SessionCard(session)
+            items(sessions, key = { it.id }) { session ->
+                val dismissState = rememberDismissState(
+                    confirmStateChange = { dismissValue ->
+                        if (dismissValue == DismissValue.DismissedToStart) {
+                            viewModel.deleteSession(session)
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                )
+
+                SwipeToDismiss(
+                    state = dismissState,
+                    directions = setOf(DismissDirection.EndToStart),
+                    background = {
+                        val color = MaterialTheme.colorScheme.error
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(color)
+                                .padding(20.dp),
+                            contentAlignment = Alignment.CenterEnd
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Supprimer",
+                                tint = MaterialTheme.colorScheme.onError
+                            )
+                        }
+                    },
+                    dismissContent = {
+                        SessionCard(session)
+                    }
+                )
             }
         }
     }
