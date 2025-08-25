@@ -37,8 +37,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.launch
+import kotlin.math.max
 
 // Représente une séance
 @OptIn(ExperimentalMaterialApi::class)
@@ -104,8 +107,10 @@ fun HistoryScreen() {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.error, shape = MaterialTheme.shapes.medium)
-                                    .padding(20.dp),
+                                    .padding(1.dp)
+                                    .clip(MaterialTheme.shapes.medium)
+                                    .background(MaterialTheme.colorScheme.error)
+                                    .padding(10.dp),
                                 contentAlignment = Alignment.CenterEnd
                             ) {
                                 Icon(
@@ -138,12 +143,19 @@ fun formatDuration(durationMillis: Long): String {
 
 @Composable
 fun SessionCard(poolSession: PoolSession) {
+    val tempsVestiaire = 15
+    val tempsPause = 1.5 * poolSession.distanceKm // 1min30 par km
+
+    val allure = max(poolSession.durationMillis / (1000.0 * 60) - tempsVestiaire - tempsPause, 0.0) / (poolSession.distanceKm*10)
+
+    val allureMinute = allure.toInt()
+    val allureSeconde = ((allure-allureMinute)*60).toInt()
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         shape = MaterialTheme.shapes.medium
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -162,6 +174,14 @@ fun SessionCard(poolSession: PoolSession) {
                 icon = Icons.Default.Pool,
                 label = "Distance",
                 value = "${poolSession.distanceKm} km"
+            )
+            InfoRow(
+                icon = Icons.Default.Speed,
+                label = "Allure",
+                value = String.format(
+                    "%d min %d s /100m",
+                    allureMinute, allureSeconde
+                )
             )
         }
     }
