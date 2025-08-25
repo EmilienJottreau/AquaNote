@@ -23,3 +23,6 @@ val AquaBackgroundDark = Color(0xFF001F3F)
 val AquaSurfaceDark = Color(0xFF003366)
 val AquaOnPrimaryLight = Color.White
 val AquaOnPrimaryDark = Color.Black
+
+val AquaError = Color(0xFFEF5350) // Rouge doux (Material Red 400)
+val AquaOnError = Color.White     // Couleur de texte sur fond rouge

@@ -37,75 +37,93 @@ import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 // Représente une séance
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun HistoryScreen() {
     val context = LocalContext.current
-    val dao = remember {
-        AquaNoteDatabase.getInstance(context).sessionDao()
-    }
+    val dao = remember { AquaNoteDatabase.getInstance(context).sessionDao() }
     val viewModelFactory = remember { SessionViewModelFactory(dao) }
     val viewModel: SessionViewModel = viewModel(factory = viewModelFactory)
-
     val sessions by viewModel.sessions.observeAsState(initial = emptyList())
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Text(
-            text = "Historique des séances",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(bottom = 12.dp),
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { padding ->
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .padding(padding)
+        ) {
+            Text(
+                text = "Historique des séances",
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(bottom = 12.dp),
             )
 
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(sessions, key = { it.id }) { session ->
-                val dismissState = rememberDismissState(
-                    confirmStateChange = { dismissValue ->
-                        if (dismissValue == DismissValue.DismissedToStart) {
-                            viewModel.deleteSession(session)
-                            true
-                        } else {
-                            false
-                        }
-                    }
-                )
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(sessions, key = { it.id }) { session ->
+                    val dismissState = rememberDismissState(
+                        confirmStateChange = { dismissValue ->
+                            if (dismissValue == DismissValue.DismissedToStart) {
+                                viewModel.deleteSession(session)
 
-                SwipeToDismiss(
-                    state = dismissState,
-                    directions = setOf(DismissDirection.EndToStart),
-                    background = {
-                        val color = MaterialTheme.colorScheme.error
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(color)
-                                .padding(20.dp),
-                            contentAlignment = Alignment.CenterEnd
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = "Supprimer",
-                                tint = MaterialTheme.colorScheme.onError
-                            )
+                                // Afficher le Snackbar avec option Annuler
+                                scope.launch {
+                                    val result = snackbarHostState.showSnackbar(
+                                        message = "Séance supprimée",
+                                        actionLabel = "Annuler",
+                                        duration = SnackbarDuration.Short
+                                    )
+
+                                    if (result == SnackbarResult.ActionPerformed) {
+                                        viewModel.insertSession(session)
+                                    }
+                                }
+
+                                true
+                            } else {
+                                false
+                            }
                         }
-                    },
-                    dismissContent = {
-                        SessionCard(session)
-                    }
-                )
+                    )
+
+                    SwipeToDismiss(
+                        state = dismissState,
+                        directions = setOf(DismissDirection.EndToStart),
+                        background = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.error, shape = MaterialTheme.shapes.medium)
+                                    .padding(20.dp),
+                                contentAlignment = Alignment.CenterEnd
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Supprimer",
+                                    tint = MaterialTheme.colorScheme.onError
+                                )
+                            }
+                        },
+                        dismissContent = {
+                            SessionCard(session)
+                        }
+                    )
+                }
             }
         }
     }
 }
-
 fun formatDate(epochMillis: Long): String {
     val sdf = SimpleDateFormat("dd/MM/yy", Locale.getDefault())
     return sdf.format(Date(epochMillis))

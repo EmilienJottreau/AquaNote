@@ -37,6 +37,9 @@ private val DarkColorScheme = darkColorScheme(
 
     surface = AquaSurfaceDark,
     onSurface = AquaOnPrimaryLight,
+
+    error = AquaError,
+    onError = AquaOnError,
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -60,6 +63,9 @@ private val LightColorScheme = lightColorScheme(
 
     surface = Color.White,
     onSurface = AquaPrimary,
+
+    error = AquaError,
+    onError = AquaOnError,
 )
 
 @Composable
